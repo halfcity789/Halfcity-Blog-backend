@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--MyBatis配置文件-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+
+<mapper namespace="com.halfcity.blog.dao.mapper.TagMapper">
+
+    <!-- List<Tag> findTagsByArticleId(Long articleId) -->
+    <select id="findTagsByArticleId" parameterType="long" resultType="com.halfcity.blog.dao.pojo.Tag">
+        select id, tag_name as tagName from hc_tag
+        where id in
+        (select tag_id from hc_article_tag where article_id=#{articleId})
+    </select>
+
+    <!-- List<Long> findHotTags(int limit) -->
+    <select id="findHotTagIds" parameterType="int" resultType="java.lang.Long">
+        SELECT tag_id FROM hc_article_tag GROUP BY tag_id ORDER BY COUNT(*) DESC LIMIT #{limit}
+    </select>
+
+    <!-- List<Tag> findTagsByTagIds(List<Long> hotTagsIdList) -->
+    <select id="findTagsByTagIds" parameterType="long" resultType="com.halfcity.blog.dao.pojo.Tag">
+        select id,tag_name as tagName from hc_tag
+        where id in
+        <foreach collection="hotTagsIdList" item="tagId" separator="," open="(" close=")">
+            #{tagId}
+        </foreach>
+    </select>
+</mapper>

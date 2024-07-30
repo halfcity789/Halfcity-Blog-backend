@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!--MyBatis配置文件-->
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Config 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+
+<mapper namespace="com.halfcity.blog.dao.mapper.ArticleMapper">
+
+    <!-- List<HomeArchive> listArchives() -->
+    <select id="listArchives" resultType="com.halfcity.blog.dao.dos.HomeArchive">
+        SELECT YEAR(FROM_UNIXTIME(create_date/1000)) as year, COUNT(*) as count from hc_article GROUP BY year desc
+    </select>
+
+    <!-- List<ArchiveArticle> findArticleByYear(Integer year) -->
+    <select id="findArticleByYear" parameterType="integer" resultType="com.halfcity.blog.dao.dos.ArchiveArticle">
+        SELECT id as articleId, title, MONTH(FROM_UNIXTIME(create_date/1000)) as month,DAY(FROM_UNIXTIME(create_date/1000)) as day
+        FROM hc_article WHERE YEAR(FROM_UNIXTIME(create_date/1000)) = #{year}
+        ORDER BY month DESC, day DESC
+    </select>
+
+    <!-- List<Article> findArticleByKeyword(String keyword) -->
+    <select id="findArticleByKeyword" parameterType="string" resultType="com.halfcity.blog.dao.dos.ArticleSearch">
+        SELECT id, title FROM hc_article
+        where title like #{keyword}
+    </select>
+
+    <!-- List<Article> findManageArticleByKeyword(String keyword) -->
+    <select id="findManageArticleByKeyword" parameterType="string" resultType="com.halfcity.blog.dao.pojo.Article">
+        SELECT id, title, create_date, last_view_date, view_counts, body_id FROM hc_article
+        where title like #{keyword}
+    </select>
+
+</mapper>
